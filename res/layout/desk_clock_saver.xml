@@ -25,31 +25,23 @@
     <!--  Extra layout to let the clock float in the window -->
     <LinearLayout
         android:id="@+id/main_clock"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/screensaver_margin"
-        android:layout_marginEnd="@dimen/screensaver_margin"
-        android:layout_marginStart="@dimen/screensaver_margin"
-        android:layout_marginTop="@dimen/time_margin_top"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
         android:orientation="vertical">
 
         <com.android.deskclock.AnalogClock
             android:id="@+id/analog_clock"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="@dimen/bottom_text_spacing_analog" />
+            android:layout_gravity="center_horizontal" />
 
-        <TextClock
+        <com.android.deskclock.widget.FittingTextClock
             android:id="@+id/digital_clock"
             style="@style/big_thin"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginBottom="@dimen/bottom_text_spacing_digital"
-            android:ellipsize="none"
-            android:gravity="center"
-            android:singleLine="true"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:maxLines="1"
             android:textColor="@color/white"
             android:textSize="@dimen/main_clock_font_size" />
 

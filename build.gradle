@@ -1,0 +1,65 @@
+plugins {
+    id 'com.android.application' version '9.3.1'
+}
+
+def keystorePath = System.getenv('ANDROID_KEYSTORE')
+
+android {
+    namespace = 'com.android.deskclock'
+    compileSdk = 36
+
+    defaultConfig {
+        // Differs from the namespace so it installs next to the system clock app.
+        applicationId = 'es.android.deskclock'
+        minSdk = 23
+        // Same as Android.bp: the sources predate the PendingIntent mutability (31) and
+        // foreground service type (34) requirements.
+        targetSdk = 30
+        versionCode = 900
+        versionName = '9.0'
+    }
+
+    sourceSets.main {
+        manifest.srcFile 'AndroidManifest.xml'
+        kotlin.srcDirs = ['src']
+        java.srcDirs = []
+        res.srcDirs = ['res']
+        assets.srcDirs = ['assets']
+    }
+
+    // Replaces gen/com/android/deskclock/BuildConfig.java, which only the AOSP build uses.
+    buildFeatures.buildConfig = true
+
+    signingConfigs {
+        if (keystorePath) {
+            release {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias = System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword = System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix = '.debug'
+            versionNameSuffix = '-debug'
+        }
+        release {
+            signingConfig = signingConfigs.findByName('release')
+        }
+    }
+
+    // Lint rejects targetSdk 30 because of a Play Store policy, not a platform limit.
+    lint.checkReleaseBuilds = false
+}
+
+dependencies {
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.preference:preference:1.2.1'
+    implementation 'androidx.percentlayout:percentlayout:1.0.0'
+    implementation 'androidx.gridlayout:gridlayout:1.0.0'
+    implementation 'androidx.media:media:1.7.0'
+    implementation 'androidx.legacy:legacy-support-v13:1.0.0'
+}

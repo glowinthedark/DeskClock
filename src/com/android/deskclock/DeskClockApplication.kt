@@ -46,7 +46,7 @@ class DeskClockApplication : Application() {
          * Returns the default [SharedPreferences] instance from the underlying storage context.
          */
         @TargetApi(Build.VERSION_CODES.N)
-        private fun getDefaultSharedPreferences(context: Context): SharedPreferences {
+        fun getDefaultSharedPreferences(context: Context): SharedPreferences {
             val storageContext: Context
             if (Utils.isNOrLater) {
                 // All N devices have split storage areas. Migrate the existing preferences

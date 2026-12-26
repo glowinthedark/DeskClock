@@ -22,8 +22,6 @@
     <original-package android:name="com.android.alarmclock" />
     <original-package android:name="com.android.deskclock" />
 
-    <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="30" />
-
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -42,7 +40,7 @@
         android:fullBackupContent="@xml/backup_scheme"
         android:fullBackupOnly="true"
         android:icon="@mipmap/ic_launcher_alarmclock"
-        android:label="@string/app_label"
+        android:label="@string/desk_clock_label"
         android:requiredForAllUsers="true"
         android:supportsRtl="true"
         android:theme="@style/Theme.DeskClock">
@@ -53,7 +51,7 @@
 
         <activity
             android:name=".DeskClock"
-            android:label="@string/app_label"
+            android:label="@string/desk_clock_label"
             android:launchMode="singleTask"
             android:exported="true"
             android:windowSoftInputMode="adjustPan">
@@ -155,7 +153,7 @@
 
         <provider
             android:name=".provider.ClockProvider"
-            android:authorities="com.android.deskclock"
+            android:authorities="${applicationId}"
             android:directBootAware="true"
             android:exported="false" />
 
@@ -238,7 +236,7 @@
 
         <service
             android:name=".Screensaver"
-            android:label="@string/app_label"
+            android:label="@string/desk_clock_label"
             android:exported="true"
             android:permission="android.permission.BIND_DREAM_SERVICE">
             <intent-filter>

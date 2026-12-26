@@ -14,6 +14,7 @@
 
 <PreferenceScreen
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:title="@string/settings">
     <PreferenceCategory
         android:title="@string/clock_settings">
@@ -113,6 +114,56 @@
             android:defaultValue="false"
             android:key="timer_vibrate"
             android:title="@string/timer_vibrate_title" />
+    </PreferenceCategory>
+
+    <!-- Default values must match those in DeskClockStyle.kt. -->
+    <PreferenceCategory
+        android:title="@string/desk_clock_settings">
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="desk_clock_always_on"
+            android:summary="@string/desk_clock_always_on_summary"
+            android:title="@string/desk_clock_always_on" />
+
+        <ListPreference
+            android:defaultValue="myriad_pro_bold_condensed.ttf"
+            android:dialogTitle="@string/desk_clock_font"
+            android:entries="@array/desk_clock_fonts"
+            android:entryValues="@array/desk_clock_fonts"
+            android:key="desk_clock_font"
+            android:title="@string/desk_clock_font"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="desk_clock_show_am_pm"
+            android:summary="@string/desk_clock_show_am_pm_summary"
+            android:title="@string/desk_clock_show_am_pm" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:disableDependentsState="true"
+            android:key="desk_clock_fill_screen"
+            android:summary="@string/desk_clock_fill_screen_summary"
+            android:title="@string/desk_clock_fill_screen" />
+
+        <SeekBarPreference
+            android:defaultValue="218"
+            android:dependency="desk_clock_fill_screen"
+            android:key="desk_clock_font_size_land"
+            android:max="500"
+            android:title="@string/desk_clock_font_size_land"
+            app:min="10"
+            app:showSeekBarValue="true" />
+
+        <SeekBarPreference
+            android:defaultValue="116"
+            android:dependency="desk_clock_fill_screen"
+            android:key="desk_clock_font_size_port"
+            android:max="250"
+            android:title="@string/desk_clock_font_size_port"
+            app:min="10"
+            app:showSeekBarValue="true" />
     </PreferenceCategory>
 
 </PreferenceScreen>

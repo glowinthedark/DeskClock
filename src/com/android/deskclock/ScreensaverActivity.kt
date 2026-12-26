@@ -28,14 +28,13 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.View
-import android.view.View.OnSystemUiVisibilityChangeListener
 import android.view.ViewTreeObserver.OnPreDrawListener
 import android.view.Window
 import android.view.WindowManager
-import android.widget.TextClock
 
 import com.android.deskclock.events.Events
 import com.android.deskclock.uidata.UiDataModel
+import com.android.deskclock.widget.FittingTextClock
 
 class ScreensaverActivity : BaseActivity() {
     private val mStartPositionUpdater: OnPreDrawListener = StartPositionUpdater()
@@ -85,15 +84,17 @@ class ScreensaverActivity : BaseActivity() {
         mDateFormat = getString(R.string.abbrev_wday_month_day_no_year)
         mDateFormatForAccessibility = getString(R.string.full_wday_month_day_no_year)
 
+        DeskClockStyle.drawBehindCutout(window)
         setContentView(R.layout.desk_clock_saver)
         mContentView = findViewById(R.id.saver_container)
         mMainClockView = mContentView.findViewById(R.id.main_clock)
 
-        val digitalClock = mMainClockView.findViewById<View>(R.id.digital_clock)
+        val digitalClock = mMainClockView.findViewById<FittingTextClock>(R.id.digital_clock)
         val analogClock = mMainClockView.findViewById<View>(R.id.analog_clock) as AnalogClock
 
         Utils.setClockIconTypeface(mMainClockView)
-        Utils.setTimeFormat(digitalClock as TextClock, false)
+        Utils.setTimeFormat(digitalClock, false)
+        DeskClockStyle.apply(digitalClock)
         Utils.setClockStyle(digitalClock, analogClock)
         Utils.dimClockView(true, mMainClockView)
         analogClock.enableSeconds(false)
@@ -102,10 +103,11 @@ class ScreensaverActivity : BaseActivity() {
                 or View.SYSTEM_UI_FLAG_IMMERSIVE
                 or View.SYSTEM_UI_FLAG_FULLSCREEN
                 or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                 or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN)
-        mContentView.setOnSystemUiVisibilityChangeListener(InteractionListener())
 
-        mPositionUpdater = MoveScreensaverRunnable(mContentView, mMainClockView)
+        mPositionUpdater = MoveScreensaverRunnable(mMainClockView)
 
         getIntent()?.let {
             val eventLabel = it.getIntExtra(Events.EXTRA_EVENT_LABEL, 0)
@@ -171,7 +173,7 @@ class ScreensaverActivity : BaseActivity() {
         val win: Window = getWindow()
         val winParams = win.attributes
         winParams.flags = winParams.flags or WindowManager.LayoutParams.FLAG_FULLSCREEN
-        if (pluggedIn) {
+        if (pluggedIn || DeskClockStyle.isAlwaysOn(this)) {
             winParams.flags = winParams.flags or WINDOW_FLAGS
         } else {
             winParams.flags = winParams.flags and WINDOW_FLAGS.inv()
@@ -181,7 +183,7 @@ class ScreensaverActivity : BaseActivity() {
 
     /**
      * The [.mContentView] will be drawn shortly. When that draw occurs, the position updater
-     * callback will also be executed to choose a random position for the time display as well as
+     * callback will also be executed to fade in the time display as well as
      * schedule future callbacks to move the time display each minute.
      */
     private fun startPositionUpdater() {
@@ -199,7 +201,7 @@ class ScreensaverActivity : BaseActivity() {
     private inner class StartPositionUpdater : OnPreDrawListener {
         /**
          * This callback occurs after initial layout has completed. It is an appropriate place to
-         * select a random position for [.mMainClockView] and schedule future callbacks to update
+         * fade in [.mMainClockView] and schedule future callbacks to update
          * its position.
          *
          * @return `true` to continue with the drawing pass
@@ -216,20 +218,10 @@ class ScreensaverActivity : BaseActivity() {
         }
     }
 
-    private inner class InteractionListener : OnSystemUiVisibilityChangeListener {
-        override fun onSystemUiVisibilityChange(visibility: Int) {
-            // When the user interacts with the screen, the navigation bar reappears
-            if (visibility and View.SYSTEM_UI_FLAG_HIDE_NAVIGATION == 0) {
-                // We want the screen saver to exit upon user interaction.
-                finish()
-            }
-        }
-    }
-
     companion object {
         private val LOGGER = LogUtils.Logger("ScreensaverActivity")
 
-        /** These flags keep the screen on if the device is plugged in.  */
+        /** These flags keep the screen on if the device is plugged in or always-on is enabled.  */
         private const val WINDOW_FLAGS = (WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
                 or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
                 or WindowManager.LayoutParams.FLAG_ALLOW_LOCK_WHILE_SCREEN_ON

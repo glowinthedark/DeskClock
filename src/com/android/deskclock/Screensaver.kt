@@ -29,10 +29,10 @@ import android.provider.Settings
 import android.service.dreams.DreamService
 import android.view.View
 import android.view.ViewTreeObserver.OnPreDrawListener
-import android.widget.TextClock
 
 import com.android.deskclock.data.DataModel
 import com.android.deskclock.uidata.UiDataModel
+import com.android.deskclock.widget.FittingTextClock
 
 class Screensaver : DreamService() {
     private val mStartPositionUpdater: OnPreDrawListener = StartPositionUpdater()
@@ -43,7 +43,7 @@ class Screensaver : DreamService() {
 
     private var mContentView: View? = null
     private var mMainClockView: View? = null
-    private var mDigitalClock: TextClock? = null
+    private var mDigitalClock: FittingTextClock? = null
     private var mAnalogClock: AnalogClock? = null
 
     /* Register ContentObserver to see alarm changes for pre-L */
@@ -85,25 +85,29 @@ class Screensaver : DreamService() {
         LOGGER.v("Screensaver attached to window")
         super.onAttachedToWindow()
 
+        DeskClockStyle.drawBehindCutout(window)
         setContentView(R.layout.desk_clock_saver)
 
         mContentView = findViewById(R.id.saver_container)
         mMainClockView = mContentView?.findViewById(R.id.main_clock)
-        mDigitalClock = mMainClockView?.findViewById<View>(R.id.digital_clock) as TextClock
+        mDigitalClock = mMainClockView?.findViewById(R.id.digital_clock)
         mAnalogClock = mMainClockView?.findViewById<View>(R.id.analog_clock) as AnalogClock
 
         setClockStyle()
         Utils.setClockIconTypeface(mContentView)
         Utils.setTimeFormat(mDigitalClock, false)
+        DeskClockStyle.apply(mDigitalClock!!)
         mAnalogClock?.enableSeconds(false)
 
         mContentView?.systemUiVisibility = (View.SYSTEM_UI_FLAG_LOW_PROFILE
                 or View.SYSTEM_UI_FLAG_IMMERSIVE
                 or View.SYSTEM_UI_FLAG_FULLSCREEN
                 or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                 or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN)
 
-        mPositionUpdater = MoveScreensaverRunnable(mContentView!!, mMainClockView!!)
+        mPositionUpdater = MoveScreensaverRunnable(mMainClockView!!)
 
         // We want the screen saver to exit upon user interaction.
         isInteractive = false
@@ -148,6 +152,7 @@ class Screensaver : DreamService() {
         LOGGER.v("Screensaver configuration changed")
         super.onConfigurationChanged(newConfig)
 
+        mDigitalClock?.let { DeskClockStyle.apply(it) }
         startPositionUpdater()
     }
 
@@ -160,7 +165,7 @@ class Screensaver : DreamService() {
 
     /**
      * The [.mContentView] will be drawn shortly. When that draw occurs, the position updater
-     * callback will also be executed to choose a random position for the time display as well as
+     * callback will also be executed to fade in the time display as well as
      * schedule future callbacks to move the time display each minute.
      */
     private fun startPositionUpdater() {
@@ -178,7 +183,7 @@ class Screensaver : DreamService() {
     private inner class StartPositionUpdater : OnPreDrawListener {
         /**
          * This callback occurs after initial layout has completed. It is an appropriate place to
-         * select a random position for [.mMainClockView] and schedule future callbacks to update
+         * fade in [.mMainClockView] and schedule future callbacks to update
          * its position.
          *
          * @return `true` to continue with the drawing pass

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desk_clock_label" translatable="false">Desk Clock</string>
+
+    <string name="desk_clock_settings">Desk clock (screen saver)</string>
+    <string name="desk_clock_always_on">Always on when on battery</string>
+    <string name="desk_clock_always_on_summary">Keep the screen on without a charger. Drains the battery faster!</string>
+    <string name="desk_clock_font">Clock font</string>
+    <string name="desk_clock_show_am_pm">Show AM/PM</string>
+    <string name="desk_clock_show_am_pm_summary">Only applies to the 12-hour format. The digits are larger without it.</string>
+    <string name="desk_clock_fill_screen">Fill the screen</string>
+    <string name="desk_clock_fill_screen_summary">Use the largest size that fits. Turn off to set the font size.</string>
+    <string name="desk_clock_font_size_land">Font size in landscape</string>
+    <string name="desk_clock_font_size_port">Font size in portrait</string>
+
+    <!-- System font family names, or file names in assets/fonts. -->
+    <string-array name="desk_clock_fonts" translatable="false">
+        <item>sans-serif</item>
+        <item>sans-serif-thin</item>
+        <item>sans-serif-medium</item>
+        <item>serif</item>
+        <item>monospace</item>
+        <item>frutiger_bold_condensed.ttf</item>
+        <item>myriad_pro_bold_condensed.ttf</item>
+        <item>roboto_condensed_bold.ttf</item>
+        <item>cronos_pro_semibold.ttf</item>
+    </string-array>
+</resources>
