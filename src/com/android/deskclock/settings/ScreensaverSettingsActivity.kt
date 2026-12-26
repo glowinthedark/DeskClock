@@ -53,14 +53,11 @@ class ScreensaverSettingsActivity : AppCompatActivity() {
     class PrefsFragment : PreferenceFragmentCompat(), Preference.OnPreferenceChangeListener {
 
         @TargetApi(Build.VERSION_CODES.N)
-        override fun onCreate(savedInstanceState: Bundle?) {
-            super.onCreate(savedInstanceState)
+        override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+            // The storage must be selected before the preferences load their values from it.
             if (Utils.isNOrLater) {
                 getPreferenceManager().setStorageDeviceProtected()
             }
-        }
-
-        override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             addPreferencesFromResource(R.xml.screensaver_settings)
         }
 
@@ -87,6 +84,5 @@ class ScreensaverSettingsActivity : AppCompatActivity() {
 
     companion object {
         const val KEY_CLOCK_STYLE = "screensaver_clock_style"
-        const val KEY_NIGHT_MODE = "screensaver_night_mode"
     }
 }

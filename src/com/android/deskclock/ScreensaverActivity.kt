@@ -31,6 +31,7 @@ import android.view.View
 import android.view.ViewTreeObserver.OnPreDrawListener
 import android.view.Window
 import android.view.WindowManager
+import android.widget.Toast
 
 import com.android.deskclock.events.Events
 import com.android.deskclock.uidata.UiDataModel
@@ -96,7 +97,7 @@ class ScreensaverActivity : BaseActivity() {
         Utils.setTimeFormat(digitalClock, false)
         DeskClockStyle.apply(digitalClock)
         Utils.setClockStyle(digitalClock, analogClock)
-        Utils.dimClockView(true, mMainClockView)
+        DeskClockStyle.applyBrightness(mMainClockView)
         analogClock.enableSeconds(false)
 
         mContentView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LOW_PROFILE
@@ -113,6 +114,8 @@ class ScreensaverActivity : BaseActivity() {
             val eventLabel = it.getIntExtra(Events.EXTRA_EVENT_LABEL, 0)
             Events.sendScreensaverEvent(R.string.action_show, eventLabel)
         }
+
+        requestScreenTimeoutPermissionOnce()
     }
 
     override fun onStart() {
@@ -158,12 +161,30 @@ class ScreensaverActivity : BaseActivity() {
             getContentResolver().unregisterContentObserver(it)
         }
         unregisterReceiver(mIntentReceiver)
+        ScreenTimeout.restore(this)
         super.onStop()
     }
 
     override fun onUserInteraction() {
         // We want the screen saver to exit upon user interaction.
         finish()
+    }
+
+    /**
+     * The clock also stays on without this permission, because its window keeps the screen on. So
+     * the user is asked only once here, and can grant it later in the settings of this app.
+     */
+    private fun requestScreenTimeoutPermissionOnce() {
+        val prefs = DeskClockApplication.getDefaultSharedPreferences(this)
+        if (!DeskClockStyle.isAlwaysOn(this) || ScreenTimeout.isAllowed(this)
+                || prefs.getBoolean(KEY_PERMISSION_REQUESTED, false)) {
+            return
+        }
+        prefs.edit().putBoolean(KEY_PERMISSION_REQUESTED, true).apply()
+        Toast.makeText(this, R.string.desk_clock_timeout_request, Toast.LENGTH_LONG).show()
+        // Without this flag the request counts as a user interaction, which closes the clock.
+        startActivity(ScreenTimeout.createPermissionIntent(this)
+                .addFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION))
     }
 
     /**
@@ -175,8 +196,10 @@ class ScreensaverActivity : BaseActivity() {
         winParams.flags = winParams.flags or WindowManager.LayoutParams.FLAG_FULLSCREEN
         if (pluggedIn || DeskClockStyle.isAlwaysOn(this)) {
             winParams.flags = winParams.flags or WINDOW_FLAGS
+            ScreenTimeout.raise(this)
         } else {
             winParams.flags = winParams.flags and WINDOW_FLAGS.inv()
+            ScreenTimeout.restore(this)
         }
         win.attributes = winParams
     }
@@ -220,6 +243,8 @@ class ScreensaverActivity : BaseActivity() {
 
     companion object {
         private val LOGGER = LogUtils.Logger("ScreensaverActivity")
+
+        private const val KEY_PERMISSION_REQUESTED = "desk_clock_timeout_permission_requested"
 
         /** These flags keep the screen on if the device is plugged in or always-on is enabled.  */
         private const val WINDOW_FLAGS = (WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD

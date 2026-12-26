@@ -72,9 +72,6 @@ internal class SettingsModel(
     val screensaverClockStyle: DataModel.ClockStyle
         get() = SettingsDAO.getScreensaverClockStyle(mContext, mPrefs)
 
-    val screensaverNightModeOn: Boolean
-        get() = SettingsDAO.getScreensaverNightModeOn(mPrefs)
-
     val showHomeClock: Boolean
         get() {
             if (!SettingsDAO.getAutoShowHomeClock(mPrefs)) {

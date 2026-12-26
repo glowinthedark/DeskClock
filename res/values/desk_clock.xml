@@ -5,6 +5,12 @@
     <string name="desk_clock_settings">Desk clock (screen saver)</string>
     <string name="desk_clock_always_on">Always on when on battery</string>
     <string name="desk_clock_always_on_summary">Keep the screen on without a charger. Drains the battery faster!</string>
+    <string name="desk_clock_timeout">Raise the system screen timeout</string>
+    <string name="desk_clock_timeout_allowed">Allowed. The original timeout is restored when the clock closes.</string>
+    <string name="desk_clock_timeout_denied">Not allowed. Tap to allow modifying system settings.</string>
+    <string name="desk_clock_timeout_request">Allow this so that the screen timeout can never turn off the clock</string>
+    <string name="desk_clock_brightness">Brightness</string>
+    <string name="desk_clock_brightness_summary">Percentage of the current screen brightness</string>
     <string name="desk_clock_font">Clock font</string>
     <string name="desk_clock_show_am_pm">Show AM/PM</string>
     <string name="desk_clock_show_am_pm_summary">Only applies to the 12-hour format. The digits are larger without it.</string>

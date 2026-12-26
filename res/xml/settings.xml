@@ -125,6 +125,19 @@
             android:summary="@string/desk_clock_always_on_summary"
             android:title="@string/desk_clock_always_on" />
 
+        <Preference
+            android:key="desk_clock_timeout"
+            android:title="@string/desk_clock_timeout" />
+
+        <SeekBarPreference
+            android:defaultValue="25"
+            android:key="desk_clock_brightness"
+            android:max="100"
+            android:summary="@string/desk_clock_brightness_summary"
+            android:title="@string/desk_clock_brightness"
+            app:min="5"
+            app:showSeekBarValue="true" />
+
         <ListPreference
             android:defaultValue="myriad_pro_bold_condensed.ttf"
             android:dialogTitle="@string/desk_clock_font"

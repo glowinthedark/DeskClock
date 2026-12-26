@@ -158,9 +158,7 @@ class Screensaver : DreamService() {
 
     private fun setClockStyle() {
         Utils.setScreensaverClockStyle(mDigitalClock!!, mAnalogClock!!)
-        val dimNightMode: Boolean = DataModel.dataModel.screensaverNightModeOn
-        Utils.dimClockView(dimNightMode, mMainClockView!!)
-        isScreenBright = !dimNightMode
+        DeskClockStyle.applyBrightness(mMainClockView!!)
     }
 
     /**

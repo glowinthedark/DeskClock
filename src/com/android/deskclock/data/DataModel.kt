@@ -999,15 +999,6 @@ class DataModel private constructor() {
         }
 
     /**
-     * @return `true` if the screen saver should be dimmed for lower contrast at night
-     */
-    val screensaverNightModeOn: Boolean
-        get() {
-            Utils.enforceMainLooper()
-            return mSettingsModel!!.screensaverNightModeOn
-        }
-
-    /**
      * @return `true` if the users wants to automatically show a clock for their home timezone
      * when they have travelled outside of that timezone
      */

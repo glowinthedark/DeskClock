@@ -17,15 +17,20 @@
 package com.android.deskclock
 
 import android.content.Context
+import android.graphics.Paint
 import android.graphics.Typeface
 import android.os.Build
 import android.util.TypedValue
+import android.view.View
 import android.view.Window
 import android.view.WindowManager.LayoutParams
 
 import com.android.deskclock.widget.FittingTextClock
 
-/** User preferences of the desk clock; default values must match those in settings.xml. */
+/**
+ * User preferences of the desk clock; default values must match those in settings.xml and
+ * screensaver_settings.xml.
+ */
 object DeskClockStyle {
     /** @return `true` iff the screen must stay on even when the device runs on battery */
     fun isAlwaysOn(context: Context): Boolean =
@@ -44,6 +49,15 @@ object DeskClockStyle {
                     }
             window.attributes = attributes
         }
+    }
+
+    /** Dims the `clockView`, which is drawn on black, to the brightness chosen by the user. */
+    fun applyBrightness(clockView: View) {
+        val percent = DeskClockApplication.getDefaultSharedPreferences(clockView.context)
+                .getInt("desk_clock_brightness", 25)
+        val paint = Paint()
+        paint.alpha = 255 * percent / 100
+        clockView.setLayerType(View.LAYER_TYPE_HARDWARE, paint)
     }
 
     /** Applies the time format, the font and its size in the current orientation to `clock`. */

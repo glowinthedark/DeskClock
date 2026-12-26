@@ -34,6 +34,7 @@ import androidx.preference.TwoStatePreference
 import com.android.deskclock.BaseActivity
 import com.android.deskclock.DropShadowController
 import com.android.deskclock.R
+import com.android.deskclock.ScreenTimeout
 import com.android.deskclock.Utils
 import com.android.deskclock.actionbarmenu.MenuItemControllerFactory
 import com.android.deskclock.actionbarmenu.NavUpMenuItemController
@@ -165,6 +166,10 @@ class SettingsActivity : BaseActivity() {
             val context: Context = getActivity() ?: return false
 
             when (pref.getKey()) {
+                KEY_DESK_CLOCK_TIMEOUT -> {
+                    startActivity(ScreenTimeout.createPermissionIntent(context))
+                    return true
+                }
                 KEY_DATE_TIME -> {
                     val dialogIntent = Intent(Settings.ACTION_DATE_SETTINGS)
                     dialogIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -253,6 +258,16 @@ class SettingsActivity : BaseActivity() {
             refreshListPreference(findPreference(KEY_TIMER_CRESCENDO)!!)
             refreshListPreference(findPreference(KEY_ALARM_SNOOZE)!!)
 
+            val deskClockTimeoutPref: Preference? = findPreference(KEY_DESK_CLOCK_TIMEOUT)
+            deskClockTimeoutPref?.let {
+                it.setSummary(if (ScreenTimeout.isAllowed(it.getContext())) {
+                    R.string.desk_clock_timeout_allowed
+                } else {
+                    R.string.desk_clock_timeout_denied
+                })
+                it.setOnPreferenceClickListener(this)
+            }
+
             val dateAndTimeSetting: Preference? = findPreference(KEY_DATE_TIME)
             dateAndTimeSetting?.setOnPreferenceClickListener(this)
 
@@ -303,6 +318,7 @@ class SettingsActivity : BaseActivity() {
         const val KEY_HOME_TZ = "home_time_zone"
         const val KEY_AUTO_HOME_CLOCK = "automatic_home_clock"
         const val KEY_DATE_TIME = "date_time"
+        const val KEY_DESK_CLOCK_TIMEOUT = "desk_clock_timeout"
         const val KEY_VOLUME_BUTTONS = "volume_button_setting"
         const val KEY_WEEK_START = "week_start"
         const val DEFAULT_VOLUME_BEHAVIOR = "0"

@@ -39,6 +39,9 @@ class DeskClockApplication : Application() {
         UiDataModel.uiDataModel.init(applicationContext, prefs)
         Controller.getController().setContext(applicationContext)
         Controller.getController().addEventTracker(LogEventTracker(applicationContext))
+
+        // The previous process may have been killed while the desk clock was shown.
+        ScreenTimeout.restore(applicationContext)
     }
 
     companion object {

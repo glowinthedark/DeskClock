@@ -161,13 +161,6 @@ internal object SettingsDAO {
     }
 
     /**
-     * @return `true` if the screen saver should be dimmed for lower contrast at night
-     */
-    fun getScreensaverNightModeOn(prefs: SharedPreferences): Boolean {
-        return prefs.getBoolean(ScreensaverSettingsActivity.KEY_NIGHT_MODE, false)
-    }
-
-    /**
      * @return the uri of the selected ringtone or the `defaultUri` if no explicit selection
      * has yet been made
      */

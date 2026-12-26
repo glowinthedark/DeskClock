@@ -29,10 +29,6 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffColorFilter
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
@@ -246,18 +242,6 @@ object Utils {
                 digitalClock
             }
         }
-    }
-
-    /**
-     * For screensavers to dim the lights if necessary.
-     */
-    fun dimClockView(dim: Boolean, clockView: View) {
-        val paint = Paint()
-        paint.color = Color.WHITE
-        paint.colorFilter = PorterDuffColorFilter(
-                if (dim) 0x40FFFFFF else -0x3f000001,
-                PorterDuff.Mode.MULTIPLY)
-        clockView.setLayerType(View.LAYER_TYPE_HARDWARE, paint)
     }
 
     /**
